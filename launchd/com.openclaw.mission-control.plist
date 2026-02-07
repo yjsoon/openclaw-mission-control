@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.openclaw.mission-control</string>
+    
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/local/bin/node</string>
+        <string>/Users/yingjie/.openclaw/workspace/mission-control/server.js</string>
+    </array>
+    
+    <key>WorkingDirectory</key>
+    <string>/Users/yingjie/.openclaw/workspace/mission-control</string>
+    
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PORT</key>
+        <string>3847</string>
+        <key>HOST</key>
+        <string>0.0.0.0</string>
+    </dict>
+    
+    <key>RunAtLoad</key>
+    <true/>
+    
+    <key>KeepAlive</key>
+    <true/>
+    
+    <key>StandardOutPath</key>
+    <string>/Users/yingjie/.openclaw/logs/mission-control.log</string>
+    
+    <key>StandardErrorPath</key>
+    <string>/Users/yingjie/.openclaw/logs/mission-control.error.log</string>
+</dict>
+</plist>

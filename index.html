@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🐙 OpenClaw Mission Control</title>
+  <style>
+    /* Light mode (default) */
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f6f8fa;
+      --bg-tertiary: #e9ecef;
+      --border-color: #d0d7de;
+      --text-primary: #1f2328;
+      --text-secondary: #656d76;
+      --accent-orange: #cf222e;
+      --accent-blue: #0969da;
+      --accent-green: #1a7f37;
+      --accent-purple: #8250df;
+      --accent-yellow: #9a6700;
+    }
+    
+    /* Dark mode */
+    [data-theme="dark"] {
+      --bg-primary: #0d1117;
+      --bg-secondary: #161b22;
+      --bg-tertiary: #21262d;
+      --border-color: #30363d;
+      --text-primary: #e6edf3;
+      --text-secondary: #8b949e;
+      --accent-orange: #f78166;
+      --accent-blue: #58a6ff;
+      --accent-green: #3fb950;
+      --accent-purple: #a371f7;
+      --accent-yellow: #d29922;
+    }
+    
+    /* Auto dark mode based on system preference */
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg-primary: #0d1117;
+        --bg-secondary: #161b22;
+        --bg-tertiary: #21262d;
+        --border-color: #30363d;
+        --text-primary: #e6edf3;
+        --text-secondary: #8b949e;
+        --accent-orange: #f78166;
+        --accent-blue: #58a6ff;
+        --accent-green: #3fb950;
+        --accent-purple: #a371f7;
+        --accent-yellow: #d29922;
+      }
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+    
+    /* Header */
+    header {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 20px;
+      font-weight: 600;
+    }
+    
+    .logo-icon {
+      font-size: 28px;
+    }
+    
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--bg-tertiary);
+      border-radius: 20px;
+      font-size: 14px;
+    }
+    
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .theme-toggle {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-primary);
+      transition: all 0.2s;
+    }
+    
+    .theme-toggle:hover {
+      background: var(--bg-secondary);
+      border-color: var(--accent-blue);
+    }
+    
+    .theme-toggle .icon {
+      font-size: 18px;
+    }
+    
+    /* Navigation */
+    nav {
+      display: flex;
+      gap: 8px;
+      padding: 12px 24px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+    }
+    
+    .nav-btn {
+      padding: 8px 16px;
+      background: transparent;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    
+    .nav-btn:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+    
+    .nav-btn.active {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: white;
+    }
+    
+    /* Main content */
+    main {
+      padding: 24px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    
+    .panel {
+      display: none;
+    }
+    
+    .panel.active {
+      display: block;
+    }
+    
+    /* Panel headers */
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    
+    .panel-title {
+      font-size: 24px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    /* Cards */
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    
+    .card-title {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    
+    .card-time {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    
+    .card-content {
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    
+    /* Activity specific */
+    .activity-type {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+    }
+    
+    .activity-type.tool_use {
+      background: rgba(163, 113, 247, 0.2);
+      color: var(--accent-purple);
+    }
+    
+    .activity-type.response {
+      background: rgba(59, 185, 80, 0.2);
+      color: var(--accent-green);
+    }
+    
+    .activity-type.user {
+      background: rgba(88, 166, 255, 0.2);
+      color: var(--accent-blue);
+    }
+    
+    .agent-badge {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-left: 8px;
+    }
+    
+    .tool-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      background: var(--bg-tertiary);
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: monospace;
+      margin: 2px;
+    }
+    
+    /* Calendar */
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+    
+    .calendar-header {
+      text-align: center;
+      font-weight: 600;
+      padding: 8px;
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+    
+    .calendar-day {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 8px;
+      min-height: 100px;
+    }
+    
+    .calendar-day-header {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text-secondary);
+    }
+    
+    .calendar-day.today .calendar-day-header {
+      color: var(--accent-blue);
+    }
+    
+    .cron-event {
+      background: var(--accent-purple);
+      color: white;
+      padding: 4px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      margin-bottom: 4px;
+      cursor: pointer;
+    }
+    
+    .cron-event:hover {
+      opacity: 0.8;
+    }
+    
+    /* Cron list */
+    .cron-list {
+      margin-top: 20px;
+    }
+    
+    .cron-item {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    
+    .cron-item-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .cron-name {
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .cron-schedule {
+      font-family: monospace;
+      font-size: 13px;
+      color: var(--accent-yellow);
+      background: var(--bg-tertiary);
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+    
+    .cron-enabled {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+    
+    .cron-enabled.true {
+      background: rgba(59, 185, 80, 0.2);
+      color: var(--accent-green);
+    }
+    
+    .cron-enabled.false {
+      background: rgba(247, 129, 102, 0.2);
+      color: var(--accent-orange);
+    }
+    
+    /* Search */
+    .search-container {
+      margin-bottom: 20px;
+    }
+    
+    .search-input {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-size: 16px;
+    }
+    
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+    }
+    
+    .search-input::placeholder {
+      color: var(--text-secondary);
+    }
+    
+    .search-result {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    
+    .search-result-file {
+      font-weight: 600;
+      color: var(--accent-blue);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .search-match {
+      background: var(--bg-tertiary);
+      padding: 8px 12px;
+      border-radius: 4px;
+      margin-top: 8px;
+      font-family: monospace;
+      font-size: 13px;
+      border-left: 3px solid var(--accent-yellow);
+    }
+    
+    .search-match-line {
+      color: var(--text-secondary);
+      font-size: 11px;
+    }
+    
+    /* Memory files */
+    .file-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+    
+    .file-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .file-card:hover {
+      border-color: var(--accent-blue);
+      transform: translateY(-2px);
+    }
+    
+    .file-name {
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .file-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .modal.active {
+      display: flex;
+    }
+    
+    .modal-content {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      width: 90%;
+      max-width: 800px;
+      max-height: 80vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .modal-title {
+      font-weight: 600;
+    }
+    
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 20px;
+    }
+    
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    
+    .modal-body pre {
+      background: var(--bg-tertiary);
+      padding: 16px;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    
+    /* Loading */
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-secondary);
+    }
+    
+    .spinner {
+      display: inline-block;
+      width: 30px;
+      height: 30px;
+      border: 3px solid var(--border-color);
+      border-top-color: var(--accent-blue);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-secondary);
+    }
+    
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+    
+    /* Refresh button */
+    .refresh-btn {
+      padding: 8px 12px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .refresh-btn:hover {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <span class="logo-icon">🐙</span>
+      <span>OpenClaw Mission Control</span>
+    </div>
+    <div class="header-actions">
+      <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+        <span class="icon" id="theme-icon">🌙</span>
+      </button>
+      <div class="status-badge">
+        <span class="status-dot"></span>
+        <span id="status-text">Connected</span>
+      </div>
+    </div>
+  </header>
+  
+  <nav>
+    <button class="nav-btn active" data-panel="activity">
+      📋 Activity Feed
+    </button>
+    <button class="nav-btn" data-panel="calendar">
+      📅 Calendar
+    </button>
+    <button class="nav-btn" data-panel="search">
+      🔍 Global Search
+    </button>
+    <button class="nav-btn" data-panel="memories">
+      🧠 Memories
+    </button>
+  </nav>
+  
+  <main>
+    <!-- Activity Feed -->
+    <div id="activity" class="panel active">
+      <div class="panel-header">
+        <h2 class="panel-title">📋 Activity Feed</h2>
+        <button class="refresh-btn" onclick="loadActivity()">
+          🔄 Refresh
+        </button>
+      </div>
+      <div id="activity-content">
+        <div class="loading">
+          <div class="spinner"></div>
+          <p>Loading activity...</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Calendar -->
+    <div id="calendar" class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">📅 Scheduled Tasks</h2>
+        <button class="refresh-btn" onclick="loadCron()">
+          🔄 Refresh
+        </button>
+      </div>
+      <div id="cron-content">
+        <div class="loading">
+          <div class="spinner"></div>
+          <p>Loading cron jobs...</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Search -->
+    <div id="search" class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">🔍 Global Search</h2>
+      </div>
+      <div class="search-container">
+        <input 
+          type="text" 
+          class="search-input" 
+          id="search-input"
+          placeholder="Search memories, tasks, documents..."
+          onkeyup="handleSearch(event)"
+        >
+      </div>
+      <div id="search-results"></div>
+    </div>
+    
+    <!-- Memories -->
+    <div id="memories" class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">🧠 Memory Files</h2>
+        <button class="refresh-btn" onclick="loadMemories()">
+          🔄 Refresh
+        </button>
+      </div>
+      <div id="memories-content">
+        <div class="loading">
+          <div class="spinner"></div>
+          <p>Loading memories...</p>
+        </div>
+      </div>
+    </div>
+  </main>
+  
+  <!-- File Modal -->
+  <div id="file-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="modal-title" id="modal-title">File</span>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <pre id="modal-content"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = '';
+    let searchTimeout = null;
+    
+    // Navigation - load data when switching tabs
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.panel).classList.add('active');
+        
+        // Load data for the panel
+        const panel = btn.dataset.panel;
+        if (panel === 'activity') loadActivity();
+        else if (panel === 'calendar') loadCron();
+        else if (panel === 'memories') loadMemories();
+      });
+    });
+    
+    // Format timestamp
+    function formatTime(timestamp) {
+      const date = new Date(timestamp);
+      const now = new Date();
+      const diffMs = now - date;
+      const diffMins = Math.floor(diffMs / 60000);
+      const diffHours = Math.floor(diffMs / 3600000);
+      const diffDays = Math.floor(diffMs / 86400000);
+      
+      if (diffMins < 1) return 'just now';
+      if (diffMins < 60) return `${diffMins}m ago`;
+      if (diffHours < 24) return `${diffHours}h ago`;
+      if (diffDays < 7) return `${diffDays}d ago`;
+      return date.toLocaleDateString();
+    }
+    
+    // Format file size
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+    
+    // Load Activity
+    async function loadActivity() {
+      const container = document.getElementById('activity-content');
+      container.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading activity...</p></div>';
+      
+      try {
+        const res = await fetch(`${API_BASE}/api/activity?limit=50`);
+        const data = await res.json();
+        
+        if (!data.activities || data.activities.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-icon">📭</div>
+              <p>No recent activity found</p>
+            </div>
+          `;
+          return;
+        }
+        
+        container.innerHTML = data.activities.map(activity => `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <span class="activity-type ${activity.type}">${activity.type}</span>
+                <span class="card-title" style="margin-left: 8px">${activity.session}</span>
+                <span class="agent-badge">${activity.agent || ''}</span>
+              </div>
+              <span class="card-time">${formatTime(activity.timestamp)}</span>
+            </div>
+            <div class="card-content">
+              ${activity.tools && activity.tools.length > 0 ? 
+                activity.tools.map(t => `<span class="tool-badge">${t.tool}</span>`).join('') + 
+                (activity.content && activity.content !== '(no text)' ? '<br>' + escapeHtml(activity.content) : '') : 
+                escapeHtml(activity.content)}
+            </div>
+          </div>
+        `).join('');
+      } catch (e) {
+        container.innerHTML = `<div class="empty-state"><p>Error loading activity: ${e.message}</p></div>`;
+      }
+    }
+    
+    // Load Cron Jobs
+    async function loadCron() {
+      const container = document.getElementById('cron-content');
+      container.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading cron jobs...</p></div>';
+      
+      try {
+        console.log('Fetching cron from:', `${API_BASE}/api/cron`);
+        const res = await fetch(`${API_BASE}/api/cron`);
+        console.log('Cron response status:', res.status);
+        const data = await res.json();
+        console.log('Cron data:', data);
+        
+        if (data.error) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-icon">⚠️</div>
+              <p>${data.error}</p>
+            </div>
+          `;
+          return;
+        }
+        
+        const jobs = data.jobs || [];
+        
+        if (jobs.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-icon">📅</div>
+              <p>No scheduled tasks</p>
+            </div>
+          `;
+          return;
+        }
+        
+        container.innerHTML = `
+          <div class="cron-list">
+            ${jobs.map(job => `
+              <div class="cron-item">
+                <div class="cron-item-header">
+                  <div class="cron-name">
+                    <span>⏰</span>
+                    <span>${escapeHtml(job.name || job.id || 'Unnamed Task')}</span>
+                    <span class="cron-enabled ${job.enabled !== false}">${job.enabled !== false ? 'Active' : 'Disabled'}</span>
+                    ${job.agentId ? `<span class="agent-badge">${escapeHtml(job.agentId)}</span>` : ''}
+                  </div>
+                  <span class="cron-schedule">${escapeHtml(formatSchedule(job.schedule))}</span>
+                </div>
+                ${job.state ? `
+                  <div class="cron-state" style="margin-top: 8px; font-size: 12px; color: var(--text-secondary)">
+                    ${job.state.lastRunAtMs ? `Last: ${formatTime(new Date(job.state.lastRunAtMs).toISOString())}` : ''}
+                    ${job.state.nextRunAtMs ? ` • Next: ${new Date(job.state.nextRunAtMs).toLocaleString()}` : ''}
+                    ${job.state.lastStatus ? ` • Status: <span style="color: ${job.state.lastStatus === 'ok' ? 'var(--accent-green)' : 'var(--accent-orange)'}">${job.state.lastStatus}</span>` : ''}
+                  </div>
+                ` : ''}
+                ${job.payload ? `
+                  <div class="card-content" style="margin-top: 8px">
+                    ${escapeHtml((job.payload.text || job.payload.message || '').substring(0, 150))}${(job.payload.text || job.payload.message || '').length > 150 ? '...' : ''}
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } catch (e) {
+        container.innerHTML = `<div class="empty-state"><p>Error loading cron jobs: ${e.message}</p></div>`;
+      }
+    }
+    
+    // Format cron schedule
+    function formatSchedule(schedule) {
+      if (!schedule) return 'Unknown';
+      if (schedule.kind === 'cron') return schedule.expr || 'cron';
+      if (schedule.kind === 'every') return `Every ${Math.round(schedule.everyMs / 60000)}m`;
+      if (schedule.kind === 'at') return `At ${new Date(schedule.at).toLocaleString()}`;
+      return JSON.stringify(schedule);
+    }
+    
+    // Search
+    async function handleSearch(event) {
+      const query = event.target.value.trim();
+      const container = document.getElementById('search-results');
+      
+      if (searchTimeout) clearTimeout(searchTimeout);
+      
+      if (!query) {
+        container.innerHTML = '';
+        return;
+      }
+      
+      searchTimeout = setTimeout(async () => {
+        container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+        
+        try {
+          const res = await fetch(`${API_BASE}/api/search?q=${encodeURIComponent(query)}`);
+          const data = await res.json();
+          
+          if (!data.results || data.results.length === 0) {
+            container.innerHTML = `
+              <div class="empty-state">
+                <div class="empty-state-icon">🔍</div>
+                <p>No results for "${escapeHtml(query)}"</p>
+              </div>
+            `;
+            return;
+          }
+          
+          container.innerHTML = data.results.map(result => `
+            <div class="search-result" onclick="openFile('${escapeHtml(result.path)}', '${escapeHtml(result.file)}')">
+              <div class="search-result-file">
+                <span>📄</span>
+                <span>${escapeHtml(result.file)}</span>
+              </div>
+              ${result.matches.map(m => `
+                <div class="search-match">
+                  ${m.line ? `<span class="search-match-line">Line ${m.line}</span>` : ''}
+                  ${escapeHtml(m.text)}
+                </div>
+              `).join('')}
+            </div>
+          `).join('');
+        } catch (e) {
+          container.innerHTML = `<div class="empty-state"><p>Error: ${e.message}</p></div>`;
+        }
+      }, 300);
+    }
+    
+    // Load Memories
+    async function loadMemories() {
+      const container = document.getElementById('memories-content');
+      container.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading memories...</p></div>';
+      
+      try {
+        console.log('Fetching memories from:', `${API_BASE}/api/memories`);
+        const res = await fetch(`${API_BASE}/api/memories`);
+        console.log('Memories response status:', res.status);
+        const data = await res.json();
+        console.log('Memories data:', data);
+        
+        if (!data.files || data.files.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-icon">🧠</div>
+              <p>No memory files found</p>
+            </div>
+          `;
+          return;
+        }
+        
+        container.innerHTML = `
+          <div class="file-grid">
+            ${data.files.map(file => `
+              <div class="file-card" onclick="openFile('${escapeHtml(file.path)}', '${escapeHtml(file.name)}')">
+                <div class="file-name">
+                  <span>📄</span>
+                  <span>${escapeHtml(file.name)}</span>
+                </div>
+                <div class="file-meta">
+                  ${formatSize(file.size)} • ${formatTime(file.modified)}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } catch (e) {
+        container.innerHTML = `<div class="empty-state"><p>Error: ${e.message}</p></div>`;
+      }
+    }
+    
+    // Open file in modal
+    async function openFile(path, name) {
+      const modal = document.getElementById('file-modal');
+      const title = document.getElementById('modal-title');
+      const content = document.getElementById('modal-content');
+      
+      title.textContent = name;
+      content.textContent = 'Loading...';
+      modal.classList.add('active');
+      
+      try {
+        const res = await fetch(`${API_BASE}/api/file?path=${encodeURIComponent(path)}`);
+        const data = await res.json();
+        content.textContent = data.content || data.error || 'Empty file';
+      } catch (e) {
+        content.textContent = 'Error: ' + e.message;
+      }
+    }
+    
+    // Close modal
+    function closeModal() {
+      document.getElementById('file-modal').classList.remove('active');
+    }
+    
+    // Close modal on outside click
+    document.getElementById('file-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'file-modal') closeModal();
+    });
+    
+    // Escape HTML
+    function escapeHtml(text) {
+      if (!text) return '';
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+    
+    // Theme management
+    function getSystemTheme() {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    
+    function getCurrentTheme() {
+      return localStorage.getItem('theme') || 'auto';
+    }
+    
+    function applyTheme(theme) {
+      const root = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      
+      if (theme === 'auto') {
+        root.removeAttribute('data-theme');
+        icon.textContent = '🔄';
+      } else if (theme === 'dark') {
+        root.setAttribute('data-theme', 'dark');
+        icon.textContent = '🌙';
+      } else {
+        root.setAttribute('data-theme', 'light');
+        icon.textContent = '☀️';
+      }
+    }
+    
+    function toggleTheme() {
+      const current = getCurrentTheme();
+      let next;
+      
+      // Cycle: auto → light → dark → auto
+      if (current === 'auto') {
+        next = 'light';
+      } else if (current === 'light') {
+        next = 'dark';
+      } else {
+        next = 'auto';
+      }
+      
+      localStorage.setItem('theme', next);
+      applyTheme(next);
+    }
+    
+    // Listen for system theme changes
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      if (getCurrentTheme() === 'auto') {
+        applyTheme('auto');
+      }
+    });
+    
+    // Apply saved theme on load
+    applyTheme(getCurrentTheme());
+    
+    // Initial load
+    loadActivity();
+  </script>
+</body>
+</html>
